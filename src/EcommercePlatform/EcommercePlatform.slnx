@@ -1,0 +1,8 @@
+<Solution>
+  <Project Path="Contracts/Contracts.csproj" />
+  <Project Path="Inventory/Inventory.csproj" />
+  <Project Path="Messaging/Messaging.csproj" />
+  <Project Path="MessagingServiceBus/MessagingServiceBus.csproj" />
+  <Project Path="MessaginRabbitMQ/MessaginRabbitMQ.csproj" />
+  <Project Path="OrderApi/OrderApi.csproj" />
+</Solution>
