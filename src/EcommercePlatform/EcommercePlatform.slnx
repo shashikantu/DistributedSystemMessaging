@@ -1,8 +1,8 @@
 <Solution>
-  <Project Path="Contracts/Contracts.csproj" />
-  <Project Path="Inventory/Inventory.csproj" />
-  <Project Path="Messaging/Messaging.csproj" />
-  <Project Path="MessagingServiceBus/MessagingServiceBus.csproj" />
-  <Project Path="MessaginRabbitMQ/MessaginRabbitMQ.csproj" />
-  <Project Path="OrderApi/OrderApi.csproj" />
+  <Project Path="Contracts/Ecom.Contracts.csproj" />
+  <Project Path="Inventory/Ecom.Inventory.csproj" />
+  <Project Path="Messaging/Ecom.Messaging.csproj" />
+  <Project Path="MessagingServiceBus/Ecom.Messaging.ServiceBus.csproj" />
+  <Project Path="MessaginRabbitMQ/Ecom.Messaging.RabbitMQ.csproj" />
+  <Project Path="OrderApi/Ecom.OrderApi.csproj" />
 </Solution>
