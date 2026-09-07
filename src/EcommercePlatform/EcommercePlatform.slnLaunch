@@ -1,0 +1,72 @@
+[
+  {
+    "Name": "All services",
+    "Projects": [
+      {
+        "Path": "Ecom.OrderApi\Ecom.OrderApi.csproj",
+        "Action": "Start",
+        "DebugTarget": "http"
+      },
+      {
+        "Path": "Ecom.Inventory\Ecom.Inventory.csproj",
+        "Action": "Start",
+        "DebugTarget": "Ecom.Inventory"
+      },
+      {
+        "Path": "Ecom.Payments\Ecom.Payments.csproj",
+        "Action": "Start",
+        "DebugTarget": "Ecom.Payments"
+      }
+    ]
+  },
+  {
+    "Name": "Debug Inventory only",
+    "Projects": [
+      {
+        "Path": "Ecom.OrderApi\Ecom.OrderApi.csproj",
+        "Action": "StartWithoutDebugging",
+        "DebugTarget": "http"
+      },
+      {
+        "Path": "Ecom.Inventory\Ecom.Inventory.csproj",
+        "Action": "Start",
+        "DebugTarget": "Ecom.Inventory"
+      },
+      {
+        "Path": "Ecom.Payments\Ecom.Payments.csproj",
+        "Action": "StartWithoutDebugging",
+        "DebugTarget": "Ecom.Payments"
+      }
+    ]
+  },
+  {
+    "Name": "Debug Payments only",
+    "Projects": [
+      {
+        "Path": "Ecom.OrderApi\Ecom.OrderApi.csproj",
+        "Action": "StartWithoutDebugging",
+        "DebugTarget": "http"
+      },
+      {
+        "Path": "Ecom.Inventory\Ecom.Inventory.csproj",
+        "Action": "StartWithoutDebugging",
+        "DebugTarget": "Ecom.Inventory"
+      },
+      {
+        "Path": "Ecom.Payments\Ecom.Payments.csproj",
+        "Action": "Start",
+        "DebugTarget": "Ecom.Payments"
+      }
+    ]
+  },
+  {
+    "Name": "Migrate database",
+    "Projects": [
+      {
+        "Path": "Ecom.Database\Ecom.Database.csproj",
+        "Action": "Start",
+        "DebugTarget": "Ecom.Database"
+      }
+    ]
+  }
+]

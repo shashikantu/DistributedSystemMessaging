@@ -1,8 +1,12 @@
 <Solution>
   <Project Path="Contracts/Ecom.Contracts.csproj" />
-  <Project Path="Inventory/Ecom.Inventory.csproj" />
+  <Project Path="Ecom.Database/Ecom.Database.csproj" />
+  <Project Path="Ecom.Inspector/Ecom.Inspector.csproj" />
+  <Project Path="Ecom.Inventory/Ecom.Inventory.csproj" />
+  <Project Path="Ecom.OrderApi/Ecom.OrderApi.csproj" />
+  <Project Path="Ecom.Payments/Ecom.Payments.csproj" />
   <Project Path="Messaging/Ecom.Messaging.csproj" />
   <Project Path="MessagingServiceBus/Ecom.Messaging.ServiceBus.csproj" />
+  <Project Path="MessagingSqlServer/Ecom.Messaging.SqlServer.csproj" />
   <Project Path="MessaginRabbitMQ/Ecom.Messaging.RabbitMQ.csproj" />
-  <Project Path="OrderApi/Ecom.OrderApi.csproj" />
 </Solution>
