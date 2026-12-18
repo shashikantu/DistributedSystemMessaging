@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk.Worker">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>dotnet-Ecom.Inventory-86509252-8342-48a5-8fb8-ed87fed7c619</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.11" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Contracts\Ecom.Contracts.csproj" />
+    <ProjectReference Include="..\Messaging\Ecom.Messaging.csproj" />
+    <ProjectReference Include="..\MessaginRabbitMQ\Ecom.Messaging.RabbitMQ.csproj" />
+    <ProjectReference Include="..\MessagingServiceBus\Ecom.Messaging.ServiceBus.csproj" />
+    <ProjectReference Include="..\MessagingSqlServer\Ecom.Messaging.SqlServer.csproj" />
+  </ItemGroup>
+</Project>
