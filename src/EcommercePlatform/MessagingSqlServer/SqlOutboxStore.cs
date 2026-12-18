@@ -1,4 +1,5 @@
 using System.Data;
+using System.Text.Json;
 using Ecom.Contracts;
 using Microsoft.Data.SqlClient;
 
@@ -17,19 +18,25 @@ namespace Ecom.Messaging.SqlServer
                 (@MessageId, @MessageType, @Payload, @CorrelationId, @CausationId, @OccurredAtUtc);
             """;
 
-        // Claiming and reading are one statement on purpose. Two relay instances polling the
-        // same table would otherwise both read the same rows and publish them twice. UPDLOCK
-        // takes the write lock during the read, READPAST skips rows another instance already
-        // holds rather than blocking on them, and OUTPUT returns the rows this caller won.
+        // Claiming and reading are one statement on purpose. UPDLOCK takes the write lock
+        // during the read, READPAST skips rows another instance already holds rather than
+        // blocking on them, and OUTPUT returns the rows this caller won.
+        //
+        // The lock hints only cover the instant of the claim - they are gone the moment the
+        // statement commits, while the publish that follows takes far longer. ClaimedUntilUtc
+        // is what carries the claim across that gap: a leased row is invisible to every other
+        // relay until either it is marked sent or the lease runs out.
         private const string ClaimSql = """
             WITH claimed AS (
                 SELECT TOP (@BatchSize) *
                 FROM dbo.Outbox WITH (ROWLOCK, UPDLOCK, READPAST)
                 WHERE SentAtUtc IS NULL
+                  AND (ClaimedUntilUtc IS NULL OR ClaimedUntilUtc < SYSDATETIMEOFFSET())
                 ORDER BY Sequence
             )
             UPDATE claimed
-            SET AttemptCount = AttemptCount + 1
+            SET AttemptCount = AttemptCount + 1,
+                ClaimedUntilUtc = DATEADD(second, @LeaseSeconds, SYSDATETIMEOFFSET())
             OUTPUT inserted.MessageId,
                    inserted.MessageType,
                    inserted.Payload,
@@ -40,10 +47,19 @@ namespace Ecom.Messaging.SqlServer
                    inserted.AttemptCount;
             """;
 
+        // One statement for the whole batch. OPENJSON turns the id array into a rowset to
+        // join against, which beats both a per-message round trip and a rebuilt IN list -
+        // the latter would produce a differently shaped query per batch size and blow out
+        // the plan cache.
+        //
+        // Clearing the lease on the way out keeps the column honest: a row is either unsent
+        // and possibly leased, or sent and leased by nobody.
         private const string MarkSentSql = """
             UPDATE dbo.Outbox
-            SET SentAtUtc = SYSDATETIMEOFFSET()
-            WHERE MessageId = @MessageId AND SentAtUtc IS NULL;
+            SET SentAtUtc = SYSDATETIMEOFFSET(),
+                ClaimedUntilUtc = NULL
+            WHERE SentAtUtc IS NULL
+              AND MessageId IN (SELECT CAST([value] AS uniqueidentifier) FROM OPENJSON(@MessageIds));
             """;
 
         public Task AddAsync<T>(MessageEnvelope<T> envelope, IDbTransaction tx) where T : class
@@ -79,11 +95,14 @@ namespace Ecom.Messaging.SqlServer
             await command.ExecuteNonQueryAsync();
         }
 
-        public async Task<IReadOnlyList<OutboxMessage>> GetUnsentAsync(int batchSize, CancellationToken ct)
+        public async Task<IReadOnlyList<OutboxMessage>> GetUnsentAsync(
+            int batchSize, TimeSpan leaseDuration, CancellationToken ct)
         {
             await using var connection = await connections.OpenAsync(ct);
             await using var command = new SqlCommand(ClaimSql, connection);
             command.Parameters.Add("@BatchSize", SqlDbType.Int).Value = batchSize;
+            command.Parameters.Add("@LeaseSeconds", SqlDbType.Int).Value =
+                (int)Math.Ceiling(leaseDuration.TotalSeconds);
 
             var claimed = new List<OutboxMessage>();
 
@@ -106,11 +125,19 @@ namespace Ecom.Messaging.SqlServer
             return claimed;
         }
 
-        public async Task MarkSentAsync(Guid messageId, CancellationToken ct)
+        public async Task MarkSentAsync(IReadOnlyList<Guid> messageIds, CancellationToken ct)
         {
+            ArgumentNullException.ThrowIfNull(messageIds);
+
+            if (messageIds.Count == 0)
+            {
+                return;
+            }
+
             await using var connection = await connections.OpenAsync(ct);
             await using var command = new SqlCommand(MarkSentSql, connection);
-            command.Parameters.Add("@MessageId", SqlDbType.UniqueIdentifier).Value = messageId;
+            command.Parameters.Add("@MessageIds", SqlDbType.NVarChar, -1).Value =
+                JsonSerializer.Serialize(messageIds);
 
             await command.ExecuteNonQueryAsync(ct);
         }

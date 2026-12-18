@@ -65,6 +65,15 @@ namespace Ecom.Messaging.ServiceBus
                 ContentType = "application/json"
             };
 
+            // CorrelationId doubles as the partition key. Root() mints a fresh one per
+            // order and Derive() carries it forward, so every message in one order's flow
+            // shares a session and is handled in publish order even at MaxConcurrentCalls
+            // above one. Different orders still run in parallel.
+            if (options.EnableSessions)
+            {
+                message.SessionId = correlationId.ToString();
+            }
+
             message.ApplicationProperties["x-causation-id"] = causationId.ToString();
 
             var target = await GetSenderAsync(ct);

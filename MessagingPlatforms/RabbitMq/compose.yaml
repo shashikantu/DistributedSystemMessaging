@@ -5,12 +5,14 @@ services:
     hostname: rabbit-1
     ports:
       - "5672:5672"
+      - "5552:5552"
       - "15672:15672"
       - "15692:15692"
     environment:
       RABBITMQ_DEFAULT_USER: admin
       RABBITMQ_DEFAULT_PASS: admin
       RABBITMQ_DEFAULT_VHOST: /
+      RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS: "-rabbitmq_stream advertised_host localhost"
     volumes:
       - rabbitmq-data:/var/lib/rabbitmq
     healthcheck:

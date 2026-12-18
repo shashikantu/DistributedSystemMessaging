@@ -39,7 +39,7 @@
                 },
                 "Rules": [
                   {
-                    "Name": "on-inventory-reserved",
+                    "Name":"on-inventory-reserved",
                     "Properties": {
                       "FilterType": "Correlation",
                       "CorrelationFilter": { "Label": "inventory.reserved" }
